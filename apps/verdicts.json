@@ -1914,5 +1914,15 @@
     "note": "",
     "date": "2026-11-29",
     "reporter": "device-b41f71d2"
+  },
+  {
+    "name": "Bit Pirate - Cardputer & ADV",
+    "env": "launcherhub",
+    "firmware_sha256": "759cd88c348c3cd78f5bc9e12d704795f6bf7732463f18852ae0d18274c876ee",
+    "board": "unknown",
+    "result": "works",
+    "note": "",
+    "date": "2026-11-29",
+    "reporter": "device-b41f71d2"
   }
 ]
