@@ -1853,5 +1853,15 @@
     "note": "",
     "date": "2026-11-29",
     "reporter": "device-b41f71d2"
+  },
+  {
+    "name": "M5Apps",
+    "env": "launcherhub",
+    "firmware_sha256": "04a87f9352ad402ede9a7f683ccd657dc6b2ff7339aa9b0895fe69f01c47348f",
+    "board": "unknown",
+    "result": "works",
+    "note": "",
+    "date": "2026-11-29",
+    "reporter": "device-b41f71d2"
   }
 ]
