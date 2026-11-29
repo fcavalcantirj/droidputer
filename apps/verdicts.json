@@ -1832,5 +1832,16 @@
     "note": "",
     "date": "2026-11-29",
     "reporter": "device-b41f71d2"
+  },
+  {
+    "name": "m5-example",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "71379a612b54d704fb044e831b4dc4bee6f7b688142aa3c488f99f2acf00caf4",
+    "shim_commit": "7e5303d",
+    "board": "s3-f8",
+    "result": "broken",
+    "note": "",
+    "date": "2026-11-29",
+    "reporter": "device-b41f71d2"
   }
 ]
