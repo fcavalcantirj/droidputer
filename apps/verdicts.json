@@ -1843,5 +1843,15 @@
     "note": "",
     "date": "2026-11-29",
     "reporter": "device-b41f71d2"
+  },
+  {
+    "name": "BadCard",
+    "env": "launcherhub",
+    "firmware_sha256": "8e8642b3cb98eb0cff42b6fd86c07131ec8563f8544a9a5b4eadefbd5c18f9b6",
+    "board": "s3-f8",
+    "result": "broken",
+    "note": "",
+    "date": "2026-11-29",
+    "reporter": "device-b41f71d2"
   }
 ]
