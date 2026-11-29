@@ -1883,5 +1883,15 @@
     "note": "",
     "date": "2026-11-29",
     "reporter": "device-b41f71d2"
+  },
+  {
+    "name": "GhostESP: Revival",
+    "env": "launcherhub",
+    "firmware_sha256": "40fef26a8eb47ad0a7bbbaf00a5a1de3e38b7fc92f4a78b6a96fb2c80da80aab",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-11-29",
+    "reporter": "device-b41f71d2"
   }
 ]
