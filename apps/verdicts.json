@@ -1863,5 +1863,15 @@
     "note": "",
     "date": "2026-11-29",
     "reporter": "device-b41f71d2"
+  },
+  {
+    "name": "SD Card Reader to USB Stick",
+    "env": "launcherhub",
+    "firmware_sha256": "ef4eec48ab4502745350fcf76021af60e38b987c4e75c1ade72c3405477907af",
+    "board": "unknown",
+    "result": "works",
+    "note": "",
+    "date": "2026-11-29",
+    "reporter": "device-b41f71d2"
   }
 ]
