@@ -1790,5 +1790,15 @@
     "note": "auto: linked, 935 frames in 20 s",
     "date": "2026-11-26",
     "reporter": "device-00e07d01"
+  },
+  {
+    "name": "PORKCHOP",
+    "env": "launcherhub",
+    "firmware_sha256": "363f034fbd83457b5015463e711cc76b786590ac33df703c052daab802d2087a",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-11-29",
+    "reporter": "device-bc2bce74"
   }
 ]
