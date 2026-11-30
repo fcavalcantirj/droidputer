@@ -15,7 +15,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.16.0",
-    "next": "16.4.0",
+    "next": "16.4.6",
     "react": "^19",
     "react-dom": "^19",
     "recharts": "3.8.0",

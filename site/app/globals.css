@@ -2124,3 +2124,63 @@
     display: none;
   }
 }
+
+/* Server-rendered product guide under the overview (components/site-guide.tsx). */
+.site-guide {
+  margin: 48px 0 8px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  max-width: 880px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted-foreground);
+}
+.site-guide h2 {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.6px;
+  line-height: 1.25;
+  color: var(--foreground);
+  margin-bottom: 14px;
+}
+.site-guide h3 {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--foreground);
+  margin: 28px 0 10px;
+}
+.site-guide-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.site-guide-steps article {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.site-guide-steps h3 {
+  margin-top: 0;
+}
+.site-guide-faq > div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.site-guide-faq dt {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.site-guide-faq dd {
+  margin: 4px 0 0;
+}
+.site-guide-links {
+  margin-top: 20px;
+}
+.site-guide a {
+  color: var(--primary);
+}
+@media (max-width: 720px) {
+  .site-guide-steps {
+    grid-template-columns: 1fr;
+  }
+}

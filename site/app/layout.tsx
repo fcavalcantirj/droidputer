@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   description:
     "Run open-source Cardputer and ESP32-S3 apps on an Android phone over USB-OTG: the phone is the screen, keyboard, GPS and flasher. Open source, with real public usage data from the Droidputer ecosystem: builds, apps, mirrors, and device health.",
   applicationName: "Droidputer",
+  // ?view= variants are the same page: one canonical URL for Search Console.
+  alternates: { canonical: "/" },
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },

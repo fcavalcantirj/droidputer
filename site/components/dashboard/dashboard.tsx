@@ -115,10 +115,13 @@ export function Dashboard({
   initialData,
   view,
   celebrate,
+  children,
 }: {
   initialData?: Stats;
   view: View;
   celebrate?: boolean;
+  /** Server-rendered content shown under the overview (app/page.tsx passes the product guide). */
+  children?: React.ReactNode;
 }) {
   const { data, error, isLoading, isValidating, mutate } = useSWR<Stats>(
     STATS_URL,
@@ -365,6 +368,7 @@ export function Dashboard({
               {view === "data" && <DataView data={data} />}
             </>
           )}
+          {view === "overview" && children}
           <footer className="dashboard-footer">
             <div>
               <span className="status-dot" />

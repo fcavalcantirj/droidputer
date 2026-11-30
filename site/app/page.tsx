@@ -1,4 +1,5 @@
 import { Dashboard } from "@/components/dashboard/dashboard";
+import { SiteGuide } from "@/components/site-guide";
 import { peekStats } from "@/lib/stats-server";
 import type { Stats, View } from "@/lib/telemetry";
 
@@ -26,5 +27,9 @@ export default async function Page({
   // (edge-cached) fills in.
   const body = peekStats() as Stats | undefined;
   const data = body?.generated_at && body.github && body.posthog ? body : undefined;
-  return <Dashboard initialData={data} view={view} celebrate={!!params.celebrate} />;
+  return (
+    <Dashboard initialData={data} view={view} celebrate={!!params.celebrate}>
+      <SiteGuide />
+    </Dashboard>
+  );
 }
