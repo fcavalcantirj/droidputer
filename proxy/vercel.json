@@ -13,6 +13,10 @@
     {
       "source": "/api/artifact/:run/:file",
       "destination": "/api/artifact/[run]/[file]?run=:run&file=:file"
+    },
+    {
+      "source": "/m5burner/:path*",
+      "destination": "https://m5burner-cdn.m5stack.com/:path*"
     }
   ],
   "crons": [
