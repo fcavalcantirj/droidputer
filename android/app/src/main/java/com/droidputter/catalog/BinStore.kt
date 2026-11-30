@@ -2,8 +2,11 @@ package com.droidputter.catalog
 
 import android.content.Context
 import android.util.Log
+import com.droidputter.BuildConfig
+import com.droidputter.core.catalog.BuildProxy
 import com.droidputter.core.catalog.CatalogEntry
 import com.droidputter.core.catalog.CatalogPart
+import com.droidputter.core.catalog.LauncherHub
 import com.droidputter.core.catalog.sha256Hex
 import java.io.File
 import java.io.IOException
@@ -51,7 +54,24 @@ class BinStore(context: Context) {
                 ?: throw IOException("${entry.name}: the catalog gives neither a url nor a sha256 for ${part.file}")
             cached(file, part)?.let { return@withContext it }
             val url = part.url ?: throw IOException("no download url and no cached copy of ${part.file} for ${entry.name}")
-            download(url, part, file, onProgress)
+            try {
+                download(url, part, file, onProgress)
+            } catch (first: IOException) {
+                // M5Burner files: the same bytes sit on M5Stack's CDN and behind the build proxy (LauncherHub.mirrors).
+                val mirrors = LauncherHub.mirrors(url, BuildConfig.PROXY_BASE_URL.ifEmpty { BuildProxy.DEFAULT_BASE_URL })
+                if (mirrors.isEmpty()) throw first
+                Log.w(TAG, "${part.file}: ${first.message}; trying ${mirrors.size} mirror(s)")
+                for (mirror in mirrors) {
+                    try {
+                        onProgress("${part.file}: first host failed, trying ${java.net.URI(mirror).host}", -1)
+                        return@withContext download(mirror, part, file, onProgress)
+                    } catch (e: IOException) {
+                        Log.w(TAG, "${part.file}: mirror ${java.net.URI(mirror).host} failed: ${e.message}")
+                        first.addSuppressed(e)
+                    }
+                }
+                throw IOException("${first.message} (mirrors failed too)", first)
+            }
         }
 
     private fun cached(file: File, part: CatalogPart): FetchedPart? {
