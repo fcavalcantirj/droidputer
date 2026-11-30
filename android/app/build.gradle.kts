@@ -121,6 +121,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Native debug symbols for any native lib that still has them. Measured 2026-11-30: the only one today,
+            // Compose's libandroidx.graphics.path.so, ships stripped, so this extracts nothing; release.yml zips the
+            // per-ABI .so files instead (native-debug-symbols.zip) for Play's "no debug symbols" warning.
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
             // Release key when RELEASE_KEYSTORE points at an existing .jks: CI (release.yml) decodes it from the
             // RELEASE_KEYSTORE_B64 secret into a temp file. Otherwise the debug key, so local/android.yml builds are
             // unchanged. Losing that keystore means no in-place updates for installed users (uninstall + reinstall).
