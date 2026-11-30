@@ -103,7 +103,7 @@ MARAUDER = {
         "https://github.com/ESP32Async/ESPAsyncWebServer.git#v3.8.1",
         "https://github.com/PaulStoffregen/XPT2046_Touchscreen.git#v1.4",
         "https://github.com/Bodmer/JPEGDecoder.git#1.8.0",
-        "https://github.com/h2zero/NimBLE-Arduino.git#1.3.8",
+        "https://github.com/h2zero/NimBLE-Arduino.git#2.3.8",   # upstream CI moved the Cardputer target to 2.3.8 (2026-11)
         "https://github.com/adafruit/Adafruit_NeoPixel.git#1.12.0",
         "https://github.com/pololu/apa102-arduino.git#3.0.0",
         "https://github.com/bblanchon/ArduinoJson.git#v6.18.2",
