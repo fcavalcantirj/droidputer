@@ -234,4 +234,34 @@ class LauncherHubTest {
         assertNull(LauncherHub.fidOf(named(ULTIMATE).copy(sourceRef = null)))
         assertNull(LauncherHub.fidOf(named(ULTIMATE).copy(sourceRef = "version=1.2")))
     }
+
+    @Test
+    fun `an aliyun file falls back to the M5Stack CDN then the proxy, same path`() {
+        val url = "https://m5burner.oss-cn-shenzhen.aliyuncs.com/firmware/262a185769aa4590be70669f52fc9953.bin"
+        assertEquals(
+            listOf(
+                "https://m5burner-cdn.m5stack.com/firmware/262a185769aa4590be70669f52fc9953.bin",
+                "https://droidputter-proxy.vercel.app/m5burner/firmware/262a185769aa4590be70669f52fc9953.bin",
+            ),
+            LauncherHub.mirrors(url, "https://droidputter-proxy.vercel.app/"),
+        )
+        // community uploads keep their deep path
+        assertEquals(
+            "https://m5burner-cdn.m5stack.com/community/540232/2122191762896142337/2122191762896142338/bin/2122191762896142339.bin",
+            LauncherHub.mirrors(
+                "https://m5burner.oss-cn-shenzhen.aliyuncs.com/community/540232/2122191762896142337/2122191762896142338/bin/2122191762896142339.bin",
+                "https://p",
+            ).first(),
+        )
+    }
+
+    @Test
+    fun `a CDN file falls back to the proxy only, other hosts have no mirror`() {
+        assertEquals(
+            listOf("https://p/m5burner/firmware/a.bin"),
+            LauncherHub.mirrors(LauncherHub.CDN_BASE + "a.bin", "https://p"),
+        )
+        assertTrue(LauncherHub.mirrors("https://github.com/o/r/releases/download/v1/x.bin", "https://p").isEmpty())
+        assertTrue(LauncherHub.mirrors("not a url", "https://p").isEmpty())
+    }
 }

@@ -196,7 +196,26 @@ class UsbLinkManager(
         val intent = Intent(ACTION_USB_PERMISSION).setPackage(context.packageName)
         val flags = PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         val pendingIntent = PendingIntent.getBroadcast(context, 0, intent, flags)
-        usbManager.requestPermission(device, pendingIntent)
+        // The board can vanish between the attach broadcast and this call (re-enumeration, a loose cable); UsbService
+        // then throws IllegalArgumentException across the binder. Play vitals 2026-11-12: Pixel 9 Pro XL, API 37,
+        // crash from the attach receiver. Ask only for a device that is still attached, and never crash on the answer.
+        if (usbManager.deviceList.values.none { it.deviceName == device.deviceName }) {
+            lastError = "the board left USB before Android could ask for access -- replug it or tap Reconnect"
+            return
+        }
+        try {
+            usbManager.requestPermission(device, pendingIntent)
+        } catch (e: IllegalArgumentException) {
+            permissionRequestFailed(e)
+        } catch (e: SecurityException) {
+            permissionRequestFailed(e)
+        }
+    }
+
+    private fun permissionRequestFailed(e: RuntimeException) {
+        android.util.Log.w("Droidputter", "usb permission request failed: ${e.message}")
+        com.droidputter.telemetry.Telemetry.exception(e, mapOf("where" to "usb_permission"))
+        lastError = "Android refused the USB access request -- replug the board or tap Reconnect"
     }
 
     private fun open(device: UsbDevice) {

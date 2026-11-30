@@ -31,6 +31,12 @@ object LauncherHub {
     /** Per-firmware detail, `FID_URL + fid`: adds `Fs` (file size in bytes) per version. */
     const val FID_URL = "https://api.launcherhub.net/firmwares?fid="
     const val CDN_BASE = "https://m5burner-cdn.m5stack.com/firmware/"
+    /** M5Burner's origin bucket (Shenzhen): 775 of 805 Cardputer files in the feed point here (2026-11-30). */
+    const val ALIYUN_HOST = "m5burner.oss-cn-shenzhen.aliyuncs.com"
+    /** M5Stack's global CDN for the same bucket: same paths, byte-identical (6 of 6 sampled, up to 8 MB, 2026-11-30). */
+    const val CDN_HOST = "m5burner-cdn.m5stack.com"
+    /** The build proxy's pass-through to [CDN_HOST] (a Vercel rewrite in proxy/vercel.json). */
+    const val PROXY_MIRROR_PATH = "/m5burner/"
     const val ENV = "launcherhub"
     const val DESCRIPTION_CAP = 300
     const val OFFSET_MERGED = "0x0"
@@ -38,6 +44,21 @@ object LauncherHub {
 
     /** Feed categories that are a Cardputer (its StampS3 module ships under `stamps3` too). */
     val DEFAULT_CATEGORIES: Set<String> = setOf("cardputer", "stamps3")
+
+    /**
+     * Other places to fetch an M5Burner file from when [url] fails, in order: M5Stack's CDN, then the build proxy.
+     * A phone whose DNS blocks aliyuncs.com (2026-11-29: 20 failed flashes on one phone, host resolved to 0.0.0.0)
+     * still gets the same bytes. Empty for any other host (GitHub release assets have no mirror).
+     */
+    fun mirrors(url: String, proxyBase: String): List<String> {
+        val m = Regex("^https?://([^/]+)/(.+)$").find(url.trim()) ?: return emptyList()
+        val (host, path) = m.destructured
+        if (!host.equals(ALIYUN_HOST, ignoreCase = true) && !host.equals(CDN_HOST, ignoreCase = true)) return emptyList()
+        val out = mutableListOf<String>()
+        if (!host.equals(CDN_HOST, ignoreCase = true)) out += "https://$CDN_HOST/$path"
+        out += proxyBase.trimEnd('/') + PROXY_MIRROR_PATH + path
+        return out
+    }
     /** Feed `esp` values that are an ESP32-S3 -- the only chip the shim targets. */
     val DEFAULT_CHIPS: Set<String> = setOf("s3")
 
