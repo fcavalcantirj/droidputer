@@ -18,7 +18,7 @@ The ESP32-S3 runs the app; the phone adds screen, keys, location and a flasher. 
 <a href="#under-the-hood">Under the hood</a> ·
 <a href="#tested-boards-and-phones">Tested boards</a> ·
 <a href="https://play.google.com/store/apps/details?id=com.droidputter">Google Play</a> ·
-<a href="https://droidputer.vercel.app">Live stats</a> ·
+<a href="https://droidputer.vercel.app/?utm_source=github&utm_medium=readme&utm_campaign=header">Live stats</a> ·
 <a href="https://esp-atlas.com/firmware/droidputter">esp-atlas</a> ·
 <a href="https://github.com/fcavalcantirj/droidputer/releases">Releases</a>
 </p>
@@ -688,7 +688,7 @@ The app asks once before it sends anything. Anonymous usage and crash reports (P
 keys and GPS sentences never leave the USB cable. The full policy is at https://droidputer.vercel.app/privacy
 ([docs/PRIVACY.md](./docs/PRIVACY.md)).
 
-**Live stats:** https://droidputer.vercel.app shows aggregates only, never single events or identifiers:
+**Live stats:** [droidputer.vercel.app](https://droidputer.vercel.app/?utm_source=github&utm_medium=readme&utm_campaign=privacy) shows aggregates only, never single events or identifiers:
 - firmware burned from phones (it celebrates each new one);
 - phones reporting;
 - builds requested;
