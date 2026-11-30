@@ -70,6 +70,12 @@ jobs:
           cp android/app/build/outputs/bundle/release/app-release.aab "dist/droidputer-${GITHUB_REF_NAME}.aab"
           # R8 mapping: upload to Play Console (App bundle explorer > deobfuscation) so crash traces are readable
           cp android/app/build/outputs/mapping/release/mapping.txt "dist/droidputer-${GITHUB_REF_NAME}-mapping.txt"
+          # Native debug symbols: the AAB carries Compose's libandroidx.graphics.path.so, which Google ships stripped, so
+          # AGP's debugSymbolLevel extracts nothing and Play warns "contains native code, no debug symbols". Play takes the
+          # per-ABI .so files themselves (App bundle explorer > Downloads > Native debug symbols).
+          (cd android/app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib && \
+            zip -r -X "$GITHUB_WORKSPACE/dist/droidputer-${GITHUB_REF_NAME}-native-debug-symbols.zip" .)
+          unzip -l "dist/droidputer-${GITHUB_REF_NAME}-native-debug-symbols.zip" | grep -q 'arm64-v8a/.*\.so$'
           cd dist
           sha256sum "droidputer-${GITHUB_REF_NAME}.apk" "droidputer-${GITHUB_REF_NAME}.aab" > SHA256SUMS
           cat SHA256SUMS
@@ -122,6 +128,7 @@ jobs:
             "dist/droidputer-${GITHUB_REF_NAME}.apk" \
             "dist/droidputer-${GITHUB_REF_NAME}.aab" \
             "dist/droidputer-${GITHUB_REF_NAME}-mapping.txt" \
+            "dist/droidputer-${GITHUB_REF_NAME}-native-debug-symbols.zip" \
             dist/SHA256SUMS
 
       # Google Play, internal testing track. Runs only once PLAY_SERVICE_ACCOUNT_JSON exists (a Google Cloud
@@ -137,5 +144,6 @@ jobs:
           packageName: com.droidputter
           releaseFiles: dist/droidputer-${{ github.ref_name }}.aab
           mappingFile: dist/droidputer-${{ github.ref_name }}-mapping.txt
+          debugSymbols: dist/droidputer-${{ github.ref_name }}-native-debug-symbols.zip
           track: internal
           status: completed
