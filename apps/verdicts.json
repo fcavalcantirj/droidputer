@@ -1966,5 +1966,16 @@
     "note": "auto: boots=0 hello=false frames=0",
     "date": "2026-12-04",
     "reporter": "device-b27d1327"
+  },
+  {
+    "name": "open-wifi-scanner",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "0d5d1e3401415d8095fd22bf50bb7a7853665f3e4d986d5ccd4c8e886c2ef3bb",
+    "shim_commit": "7e5303d",
+    "board": "s3-f16",
+    "result": "broken",
+    "note": "auto: boots=0 hello=false frames=0",
+    "date": "2026-12-04",
+    "reporter": "device-2dbf56f0"
   }
 ]
