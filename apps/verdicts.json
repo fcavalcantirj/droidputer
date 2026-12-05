@@ -1977,5 +1977,16 @@
     "note": "auto: boots=0 hello=false frames=0",
     "date": "2026-12-04",
     "reporter": "device-2dbf56f0"
+  },
+  {
+    "name": "bluetooth-keyboard-mouse-emulator",
+    "env": "m5cardputer",
+    "firmware_sha256": "e7f7f0cd965ee1937496c0b741c74aee4babd0ddc4f8d4e4065ed500739aa45f",
+    "shim_commit": "7e5303d",
+    "board": "unknown",
+    "result": "works",
+    "note": "",
+    "date": "2026-12-05",
+    "reporter": "device-b759f136"
   }
 ]
