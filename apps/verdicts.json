@@ -2065,5 +2065,16 @@
     "note": "auto: linked, 4 frames in 20 s",
     "date": "2026-12-07",
     "reporter": "device-83399e20"
+  },
+  {
+    "name": "stellar-map",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "17ecf8691dc6883057b74bc53a19cf7edd1554ef4ef1e65518f321c23a00f9ec",
+    "shim_commit": "7e5303d",
+    "board": "s3-f16",
+    "result": "works",
+    "note": "auto: linked, 781 frames in 20 s",
+    "date": "2026-12-07",
+    "reporter": "device-83399e20"
   }
 ]
