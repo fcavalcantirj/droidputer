@@ -2109,5 +2109,16 @@
     "note": "auto: linked, 25 frames in 20 s",
     "date": "2026-12-07",
     "reporter": "device-83399e20"
+  },
+  {
+    "name": "m5cardputer_webradio",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "fd154113717629586164a21a7cdef00cb4451c1fc8f38a875f10bf474a6e7846",
+    "shim_commit": "7e5303d",
+    "board": "s3-f16",
+    "result": "broken",
+    "note": "auto: boots=3 hello=true frames=276",
+    "date": "2026-12-07",
+    "reporter": "device-83399e20"
   }
 ]
