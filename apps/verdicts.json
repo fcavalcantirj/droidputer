@@ -2032,5 +2032,16 @@
     "note": "auto: boots=0 hello=false frames=0",
     "date": "2026-12-07",
     "reporter": "device-83399e20"
+  },
+  {
+    "name": "cardputer",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "181c27053e056b48ad7372df2b630bea8780332636da2a9d43a4e0548f328269",
+    "shim_commit": "7e5303d",
+    "board": "s3-f16",
+    "result": "works",
+    "note": "auto: linked, 583 frames in 20 s",
+    "date": "2026-12-07",
+    "reporter": "device-83399e20"
   }
 ]
