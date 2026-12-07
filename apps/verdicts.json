@@ -2098,5 +2098,16 @@
     "note": "auto: boots=0 hello=false frames=0",
     "date": "2026-12-07",
     "reporter": "device-83399e20"
+  },
+  {
+    "name": "cardputer-game-station-emulators",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "8fe4dab8fcdadc8be6ebe2a501e459d9d247db097c02f7da9702a772f0755267",
+    "shim_commit": "7e5303d",
+    "board": "s3-f16",
+    "result": "works",
+    "note": "auto: linked, 25 frames in 20 s",
+    "date": "2026-12-07",
+    "reporter": "device-83399e20"
   }
 ]
