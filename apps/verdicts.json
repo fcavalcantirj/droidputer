@@ -2130,5 +2130,15 @@
     "note": "",
     "date": "2026-12-10",
     "reporter": "device-567fd302"
+  },
+  {
+    "name": "M5Launcher Cardputer & ADV",
+    "env": "launcherhub",
+    "firmware_sha256": "5f3f74c8db15e83af428aaed6e51bfe7d7d2b11f555838293a4e13e18fecb25a",
+    "board": "unknown",
+    "result": "works",
+    "note": "",
+    "date": "2026-12-10",
+    "reporter": "device-567fd302"
   }
 ]
