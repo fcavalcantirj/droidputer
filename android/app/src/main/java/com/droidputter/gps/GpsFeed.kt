@@ -6,6 +6,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.location.OnNmeaMessageListener
+import android.os.Bundle
 import com.droidputter.core.gps.GpsFix
 import com.droidputter.core.gps.NmeaNormalizer
 import com.droidputter.core.gps.NmeaSynth
@@ -63,12 +64,24 @@ class GpsFeed(
         }
     }
 
-    private val locationListener = LocationListener { location ->
-        val silentForMs = System.currentTimeMillis() - lastRawNmeaAtMillis
-        if (silentForMs < NMEA_SILENCE_FALLBACK_MS) return@LocationListener
-        val fix = location.toGpsFix(satellitesInUse)
-        emit(NmeaSynth.gpgga(fix), GpsSentenceSource.SYNTHESIZED)
-        emit(NmeaSynth.gprmc(fix), GpsSentenceSource.SYNTHESIZED)
+    // A full object, not a SAM lambda: before API 30 onStatusChanged / onProviderEnabled / onProviderDisabled are
+    // abstract (no default bodies), so a lambda listener crashed with AbstractMethodError on Android <= 10 as soon as
+    // a provider changed state (PostHog digest, week of 2026-12-07).
+    private val locationListener = object : LocationListener {
+        override fun onLocationChanged(location: Location) {
+            val silentForMs = System.currentTimeMillis() - lastRawNmeaAtMillis
+            if (silentForMs < NMEA_SILENCE_FALLBACK_MS) return
+            val fix = location.toGpsFix(satellitesInUse)
+            emit(NmeaSynth.gpgga(fix), GpsSentenceSource.SYNTHESIZED)
+            emit(NmeaSynth.gprmc(fix), GpsSentenceSource.SYNTHESIZED)
+        }
+
+        @Deprecated("Called only before API 29; kept so the method is never abstract on old Android")
+        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+
+        override fun onProviderEnabled(provider: String) {}
+
+        override fun onProviderDisabled(provider: String) {}
     }
 
     fun start() {
