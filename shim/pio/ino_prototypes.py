@@ -35,17 +35,34 @@ def mask_literals(contents):
     return "".join(out)
 
 
-try:
-    from platformio.builder.tools import pioino
-
-    conv = pioino.InoToCPPConverter
+def _patch(conv):
+    if getattr(conv, "_droidputter_patched", False):
+        return False
     conv.PROTOTYPE_RE = re.compile(conv.PROTOTYPE_RE.pattern.replace(r"template\<", r"template\s*\<"), conv.PROTOTYPE_RE.flags)
-    _stock_parse = conv._parse_prototypes
+    stock_parse = conv._parse_prototypes
 
     def _parse_prototypes(self, contents):
         # match objects from the masked copy: their groups and offsets equal the real text outside literals
-        return _stock_parse(self, mask_literals(contents))
+        return stock_parse(self, mask_literals(contents))
 
     conv._parse_prototypes = _parse_prototypes
+    conv._droidputter_patched = True
+    return True
+
+
+try:
+    import sys
+
+    # SCons loads PlatformIO's builder tools through its own loader, so the converter that runs is not necessarily
+    # the one `import platformio.builder.tools.pioino` returns (2026-12-11: patching only that copy changed nothing
+    # in CI). Patch every loaded module that defines it; import the package copy too in case none is loaded yet.
+    from platformio.builder.tools import pioino  # noqa: F401
+
+    patched = sum(
+        _patch(m.InoToCPPConverter)
+        for m in list(sys.modules.values())
+        if m is not None and isinstance(getattr(m, "InoToCPPConverter", None), type)
+    )
+    print("droidputter: .ino prototype patch applied to %d converter class(es)" % patched)
 except Exception as e:  # never break a build over this patch
     print("droidputter: .ino prototype patch not applied: %s" % e)
