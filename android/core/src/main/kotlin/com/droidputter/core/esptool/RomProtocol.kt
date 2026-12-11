@@ -14,6 +14,7 @@ object RomProtocol {
     const val OP_FLASH_DATA = 0x03
     const val OP_FLASH_END = 0x04
     const val OP_SYNC = 0x08
+    const val OP_WRITE_REG = 0x09
     const val OP_READ_REG = 0x0A
     const val OP_FLASH_DEFL_BEGIN = 0x10
     const val OP_FLASH_DEFL_DATA = 0x11
@@ -69,6 +70,21 @@ object RomProtocol {
     fun sync(): ByteArray = request(OP_SYNC, byteArrayOf(0x07, 0x07, 0x12, 0x20) + ByteArray(32) { 0x55 })
 
     fun readReg(addr: Long): ByteArray = request(OP_READ_REG, u32(addr))
+
+    /** esptool `write_reg`: the ROM writes (value & mask) | (old & ~mask), then waits [delayUs]. */
+    fun writeReg(addr: Long, value: Long, mask: Long = 0xFFFFFFFFL, delayUs: Long = 0): ByteArray =
+        request(OP_WRITE_REG, u32(addr) + u32(value) + u32(mask) + u32(delayUs))
+
+    // ESP32-S3 RTC_CNTL registers, from esptool targets/esp32s3.py (5.3.0).
+    const val RTC_CNTL_WDTCONFIG0_REG = 0x60008098L
+    const val RTC_CNTL_WDTWPROTECT_REG = 0x600080B0L
+    const val RTC_CNTL_WDT_WKEY = 0x50D83AA1L
+    const val RTC_CNTL_SWD_CONF_REG = 0x600080B4L
+    const val RTC_CNTL_SWD_AUTO_FEED_EN = 1L shl 31
+    const val RTC_CNTL_SWD_WPROTECT_REG = 0x600080B8L
+    const val RTC_CNTL_SWD_WKEY = 0x8F1D312AL
+    const val RTC_CNTL_OPTION1_REG = 0x6000812CL
+    const val RTC_CNTL_FORCE_DOWNLOAD_BOOT_MASK = 0x1L
 
     /** ROM needs the extra zero word after the hspi argument. */
     fun spiAttach(): ByteArray = request(OP_SPI_ATTACH, u32(0) + u32(0))

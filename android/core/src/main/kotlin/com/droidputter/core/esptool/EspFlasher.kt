@@ -60,6 +60,33 @@ class EspFlasher(
         return r.value
     }
 
+    fun writeReg(addr: Long, value: Long, mask: Long = 0xFFFFFFFFL) {
+        command(RomProtocol.writeReg(addr, value, mask), RomProtocol.OP_WRITE_REG, 3_000, "WRITE_REG 0x${addr.toString(16)}")
+    }
+
+    /**
+     * esptool `ESP32S3ROM.disable_watchdogs` (5.3.0), run on every connect over USB-Serial/JTAG: there the RTC WDT and
+     * the super watchdog keep whatever the previous firmware armed and "can then reset the board during flashing".
+     * Measured 2026-12-11: Bruce (4 MB) over a running M5Launcher stalled 20 s into the write, `rc=-2`, the same error
+     * one phone reported 16 times (T704V, 2026-11-29).
+     */
+    fun disableWatchdogs() {
+        writeReg(RomProtocol.RTC_CNTL_WDTWPROTECT_REG, RomProtocol.RTC_CNTL_WDT_WKEY)
+        writeReg(RomProtocol.RTC_CNTL_WDTCONFIG0_REG, 0)
+        writeReg(RomProtocol.RTC_CNTL_WDTWPROTECT_REG, 0)
+        writeReg(RomProtocol.RTC_CNTL_SWD_WPROTECT_REG, RomProtocol.RTC_CNTL_SWD_WKEY)
+        writeReg(RomProtocol.RTC_CNTL_SWD_CONF_REG, readReg(RomProtocol.RTC_CNTL_SWD_CONF_REG) or RomProtocol.RTC_CNTL_SWD_AUTO_FEED_EN)
+        writeReg(RomProtocol.RTC_CNTL_SWD_WPROTECT_REG, 0)
+    }
+
+    /**
+     * esptool `ESP32S3ROM.hard_reset` first step: clear the force-download-boot bit so the reset boots the app instead of
+     * landing in the ROM again (arduino-esp32#6762). Best effort, like esptool.
+     */
+    fun clearForceDownloadBoot() {
+        runCatching { writeReg(RomProtocol.RTC_CNTL_OPTION1_REG, 0, RomProtocol.RTC_CNTL_FORCE_DOWNLOAD_BOOT_MASK) }
+    }
+
     fun requireEsp32s3() {
         val magic = readReg(RomProtocol.CHIP_DETECT_MAGIC_REG)
         if (magic != RomProtocol.ESP32S3_CHIP_MAGIC) {
@@ -146,9 +173,11 @@ class EspFlasher(
         onProgress("syncing with the ROM bootloader", 0)
         sync()
         requireEsp32s3()
+        disableWatchdogs()
         prepareFlash()
         for (img in images) writeImage(img)
         for (img in images) verify(img)
+        clearForceDownloadBoot()
         onProgress("done: ${images.size} images written and verified", 100)
     }
 

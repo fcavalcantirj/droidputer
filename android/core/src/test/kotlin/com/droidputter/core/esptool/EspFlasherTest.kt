@@ -8,7 +8,21 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 /** A ROM bootloader that answers like an ESP32-S3 (4 status bytes, echoes SYNC 8 times). */
-private class FakeRom(private val flashSize: Int = 8 * 1024 * 1024, private val failMd5: Boolean = false, private val deflSupported: Boolean = true) : RomLink {
+private class FakeRom(
+    private val flashSize: Int = 8 * 1024 * 1024,
+    private val failMd5: Boolean = false,
+    private val deflSupported: Boolean = true,
+    /** The previous firmware left the RTC WDT armed: the "chip" stops answering after this many data blocks. */
+    private val wdtFiresAfterBlocks: Int = -1,
+) : RomLink {
+    /** Registers WRITE_REG / READ_REG see; the ROM applies (value & mask) | (old & ~mask). */
+    val regs = HashMap<Long, Long>().apply {
+        put(RomProtocol.CHIP_DETECT_MAGIC_REG, RomProtocol.ESP32S3_CHIP_MAGIC)
+        if (wdtFiresAfterBlocks >= 0) put(RomProtocol.RTC_CNTL_WDTCONFIG0_REG, 0x80000000L)
+        put(RomProtocol.RTC_CNTL_OPTION1_REG, 0x1L)
+    }
+    private var dataBlocks = 0
+    private var resetByWdt = false
     private val inflater = java.util.zip.Inflater()
     private var deflWritten = 0L
     val flash = ByteArray(flashSize) { 0xFF.toByte() }
@@ -42,9 +56,15 @@ private class FakeRom(private val flashSize: Int = 8 * 1024 * 1024, private val 
         val op = pkt[1].toInt() and 0xFF
         val data = pkt.copyOfRange(8, pkt.size)
         ops += op
+        if (resetByWdt) return  // the chip rebooted: nothing answers any more
         when (op) {
             RomProtocol.OP_SYNC -> { synced = true; repeat(8) { reply(op) } }
-            RomProtocol.OP_READ_REG -> reply(op, value = if (RomProtocol.get32(data, 0) == RomProtocol.CHIP_DETECT_MAGIC_REG) RomProtocol.ESP32S3_CHIP_MAGIC else 0)
+            RomProtocol.OP_READ_REG -> reply(op, value = regs[RomProtocol.get32(data, 0)] ?: 0)
+            RomProtocol.OP_WRITE_REG -> {
+                val addr = RomProtocol.get32(data, 0); val value = RomProtocol.get32(data, 4); val mask = RomProtocol.get32(data, 8)
+                regs[addr] = (value and mask) or ((regs[addr] ?: 0) and mask.inv() and 0xFFFFFFFFL)
+                reply(op, status = if (data.size == 16) 0 else 1, error = 9)
+            }
             RomProtocol.OP_SPI_ATTACH -> reply(op, status = if (data.size == 8) 0 else 1, error = 5)
             RomProtocol.OP_SPI_SET_PARAMS -> reply(op, status = if (RomProtocol.get32(data, 4) == flashSize.toLong()) 0 else 1, error = 6)
             RomProtocol.OP_FLASH_BEGIN -> {
@@ -69,6 +89,8 @@ private class FakeRom(private val flashSize: Int = 8 * 1024 * 1024, private val 
                 reply(op, status = if (data.size == 20) 0 else 1, error = 7)
             }
             RomProtocol.OP_FLASH_DEFL_DATA -> {
+                val armed = wdtFiresAfterBlocks >= 0 && (regs[RomProtocol.RTC_CNTL_WDTCONFIG0_REG] ?: 0) != 0L
+                if (armed && ++dataBlocks > wdtFiresAfterBlocks) { resetByWdt = true; return }
                 val len = RomProtocol.get32(data, 0).toInt(); val seq = RomProtocol.get32(data, 4)
                 val block = data.copyOfRange(16, 16 + len)
                 if (RomProtocol.checksum(block) != RomProtocol.get32(pkt, 4).toInt() || seq >= beginBlocks) { reply(op, status = 1, error = 8); return }
@@ -144,13 +166,43 @@ class EspFlasherTest {
         assertArrayEquals(boot, rom.flash.copyOfRange(0, boot.size))
         assertArrayEquals(fw, rom.flash.copyOfRange(0x10000, 0x10000 + fw.size))
         assertEquals(0xFF, rom.flash[0x10000 + fw.size].toInt() and 0xFF)  // padding stays erased
-        assertEquals(listOf(RomProtocol.OP_SYNC, RomProtocol.OP_READ_REG, RomProtocol.OP_SPI_ATTACH, RomProtocol.OP_SPI_SET_PARAMS), rom.ops.take(4))
+        assertEquals(listOf(RomProtocol.OP_SYNC, RomProtocol.OP_READ_REG), rom.ops.take(2))
+        // esptool disable_watchdogs before SPI attach: WDT unlock/off/lock, SWD unlock/read/auto-feed/lock
+        val attachAt = rom.ops.indexOf(RomProtocol.OP_SPI_ATTACH)
+        assertEquals(6, rom.ops.take(attachAt).count { it == RomProtocol.OP_WRITE_REG })
+        assertEquals(RomProtocol.OP_SPI_SET_PARAMS, rom.ops[attachAt + 1])
         assertEquals(2, rom.ops.count { it == RomProtocol.OP_FLASH_DEFL_BEGIN })
         assertEquals(0, rom.ops.count { it == RomProtocol.OP_FLASH_BEGIN })
         assertTrue(rom.ops.count { it == RomProtocol.OP_FLASH_DEFL_DATA } < 15 + 3)  // compressible test data: fewer blocks than raw
         assertEquals(2, rom.ops.count { it == RomProtocol.OP_SPI_FLASH_MD5 })
         assertEquals(0, rom.ops.count { it == RomProtocol.OP_FLASH_END })  // ROM loader: FLASH_END would exit the loader
         assertTrue(progress.last().startsWith("done: 2 images"))
+    }
+
+    @Test
+    fun armedRtcWatchdogFromThePreviousFirmwareIsDisabledBeforeTheWrite() {
+        // 2026-12-11 [REAL]: Bruce over a running M5Launcher stalled 20 s into the write (rc=-2) -- the RTC WDT the
+        // previous firmware armed survives the USB-Serial/JTAG reset. Random data: ~40 incompressible blocks.
+        val rom = FakeRom(wdtFiresAfterBlocks = 10)
+        val fw = ByteArray(40_000).also { java.util.Random(7).nextBytes(it) }
+        EspFlasher(rom).flashAll(listOf(FlashImage("firmware.bin", 0x10000, fw)))
+        assertArrayEquals(fw, rom.flash.copyOfRange(0x10000, 0x10000 + fw.size))
+        assertEquals(0L, rom.regs[RomProtocol.RTC_CNTL_WDTCONFIG0_REG])
+        assertEquals(RomProtocol.RTC_CNTL_SWD_AUTO_FEED_EN, rom.regs[RomProtocol.RTC_CNTL_SWD_CONF_REG]!! and RomProtocol.RTC_CNTL_SWD_AUTO_FEED_EN)
+        assertEquals(0L, rom.regs[RomProtocol.RTC_CNTL_WDTWPROTECT_REG])  // locked again
+        // force-download-boot cleared before the caller's hard reset (esptool hard_reset, arduino-esp32#6762)
+        assertEquals(0L, rom.regs[RomProtocol.RTC_CNTL_OPTION1_REG]!! and RomProtocol.RTC_CNTL_FORCE_DOWNLOAD_BOOT_MASK)
+    }
+
+    @Test
+    fun armedWatchdogKillsTheWriteWhenLeftOn() {
+        // The fake's watchdog is real enough to fail a flasher that skips disable_watchdogs.
+        val rom = FakeRom(wdtFiresAfterBlocks = 10)
+        val fw = ByteArray(40_000).also { java.util.Random(7).nextBytes(it) }
+        val f = EspFlasher(rom)
+        f.sync(); f.requireEsp32s3(); f.prepareFlash()
+        val e = assertThrows(EspFlashException::class.java) { f.writeImage(FlashImage("firmware.bin", 0x10000, fw)) }
+        assertTrue(e.message!!.contains("FLASH_DEFL_DATA #10 timed out"))
     }
 
     @Test

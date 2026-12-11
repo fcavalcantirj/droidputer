@@ -107,9 +107,12 @@ class PhoneFlasher(
                 flasher.sync()
             }
             flasher.requireEsp32s3()
+            // Always USB-Serial/JTAG here (the link only opens 303A:1001), the case esptool disables them for.
+            flasher.disableWatchdogs()
             flasher.prepareFlash()
             for (img in images) flasher.writeImage(img)
             for (img in images) flasher.verify(img)
+            flasher.clearForceDownloadBoot()
             status("all parts verified, rebooting the ESP")
             UsbRomLink(romPort.port).hardReset()
             Result.success(loaded.firmwareSha256)
