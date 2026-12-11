@@ -54,6 +54,7 @@ fun CatalogScreen(
     modifier: Modifier = Modifier,
     onFlash: (CatalogEntry) -> Unit = {},
     flashStatus: String? = null,
+    troubleshoot: List<String>? = null,
     flashing: Boolean = false,
     summaryOf: (CatalogEntry) -> VerdictSummary? = { null },
     onVerdict: (CatalogEntry, Boolean) -> Unit = { _, _ -> },
@@ -153,6 +154,7 @@ fun CatalogScreen(
                 onBack = { selected = null },
                 onFlash = { onFlash(current) },
                 flashStatus = flashStatus,
+                troubleshoot = troubleshoot,
                 flashing = flashing,
                 summary = summaryOf(current),
                 onVerdict = { works -> onVerdict(current, works) },
@@ -205,6 +207,7 @@ private fun CatalogDetail(
     onBack: () -> Unit,
     onFlash: () -> Unit = {},
     flashStatus: String? = null,
+    troubleshoot: List<String>? = null,
     flashing: Boolean = false,
     summary: VerdictSummary? = null,
     onVerdict: (Boolean) -> Unit = {},
@@ -281,6 +284,10 @@ private fun CatalogDetail(
                 Text(if (flashing) "Flashing..." else "Flash from phone")
             }
             if (flashStatus != null) Text(flashStatus, style = MaterialTheme.typography.bodySmall)
+            if (!troubleshoot.isNullOrEmpty()) {
+                Text("If the board does not start", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                troubleshoot.forEachIndexed { i, step -> Text("${i + 1}. $step", style = MaterialTheme.typography.bodySmall) }
+            }
             // Community verdict for THIS firmware hash: stored on the phone, then posted to the build proxy,
             // which files the GitHub issue itself so the repo's verdicts.json can carry it to every other
             // user. One tap, no browser, no account; the flashStatus line above reports saved / sent (#N).

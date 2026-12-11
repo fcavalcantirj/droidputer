@@ -136,6 +136,8 @@ class MainActivity : ComponentActivity() {
     private var showKeyboard: Boolean by mutableStateOf(true)
     private val catalogRepository: CatalogRepository by lazy { CatalogRepository(this) }
     private var flashStatus: String? by mutableStateOf(null)
+    /** Checklist under the flash status when a flash failed or the board stayed silent after it (Troubleshoot). */
+    private var troubleshoot: List<String>? by mutableStateOf(null)
     private var flashing: Boolean by mutableStateOf(false)
     // Debug builds can point at a LAN proxy (-PproxyBaseUrl); otherwise the deployed one. One client for
     // the on-demand builds and the verdict submit.
@@ -318,6 +320,7 @@ class MainActivity : ComponentActivity() {
                             onClose = { showCatalogScreen = false; buildFlow.cancel() },
                             onFlash = ::flashCatalogEntry,
                             flashStatus = flashStatus,
+                            troubleshoot = troubleshoot,
                             flashing = flashing,
                             summaryOf = { entry -> verdictVersion; verdictRepository.summarize(entry) },
                             onVerdict = ::reportVerdict,
@@ -616,6 +619,7 @@ class MainActivity : ComponentActivity() {
         if (flashing) return
         flashing = true
         flashStatus = "starting"
+        troubleshoot = null
         lifecycleScope.launch {
             val startedAt = System.currentTimeMillis()
             val result = phoneFlasher.flash(entry)
@@ -627,6 +631,7 @@ class MainActivity : ComponentActivity() {
             ))
             // success = the sha256 of the firmware part that was written; verdicts for hash-less entries use it
             result.onSuccess { sha -> flashedSha256[entry.assetDirName] = sha; flashStatus = "done: ${entry.name} flashed and verified"; observeAfterFlash(entry) }
+            result.onFailure { e -> troubleshoot = com.droidputter.core.esptool.Troubleshoot.flashFailed((e as? com.droidputter.core.esptool.EspFlashException)?.kind) }
         }
     }
 
@@ -646,6 +651,7 @@ class MainActivity : ComponentActivity() {
             // left to the human (the board's own screen is the only judge).
             promptVerdictFor = entry
             flashStatus = "flashed: ${entry.name} runs on the Cardputer's own screen (prebuilt, no phone mirror) -- Works or Broken?"
+            troubleshoot = com.droidputter.core.esptool.Troubleshoot.noBootAfterFlash()   // the phone cannot see a prebuilt boot
             lifecycleScope.launch {
                 delay(OBSERVE_AFTER_FLASH_MS)
                 val panics = obsPanics; val resets = obsResets
@@ -663,6 +669,13 @@ class MainActivity : ComponentActivity() {
             val boots = obsBootLogs; val hello = obsHello; val frames = obsFrames
             Log.d(TAG, "auto-verdict ${entry.name}: boots=$boots hello=$hello frames=$frames")
             when {
+                // Silent board after a verified flash: on the bench (2026-12-11) that was setup (a BOOT-mode board
+                // waiting for RST), not a broken app. Show the checklist and let the human decide; never auto-file.
+                boots == 0 && !hello -> {
+                    promptVerdictFor = entry
+                    troubleshoot = com.droidputter.core.esptool.Troubleshoot.noBootAfterFlash()
+                    flashStatus = "flashed and verified, but the board did not start within 20 s -- try the steps below, then Works or Broken?"
+                }
                 boots >= 3 || !hello -> autoVerdict(entry, works = false, "auto: boots=$boots hello=$hello frames=$frames")
                 boots <= 1 && frames > 0 -> autoVerdict(entry, works = true, "auto: linked, $frames frames in 20 s")
                 else -> { promptVerdictFor = entry; flashStatus = "flashed; unclear after 20 s (boots=$boots frames=$frames) -- Works or Broken?" }
