@@ -42,8 +42,11 @@ def _patch(conv):
     stock_parse = conv._parse_prototypes
 
     def _parse_prototypes(self, contents):
-        # match objects from the masked copy: their groups and offsets equal the real text outside literals
-        return stock_parse(self, mask_literals(contents))
+        # match objects from the masked copy: their groups and offsets equal the real text outside literals.
+        # An `extern "C"` definition must stay prototype-less, as stock PlatformIO leaves it (the quotes kept its regex
+        # off): with "C" blanked it read as `extern void f()`, a C++ prototype that conflicts with the C-linkage
+        # definition (Evil-M5Project, 2026-12-11).
+        return [m for m in stock_parse(self, mask_literals(contents)) if not m.group(1).lstrip().startswith("extern")]
 
     conv._parse_prototypes = _parse_prototypes
     conv._droidputter_patched = True
