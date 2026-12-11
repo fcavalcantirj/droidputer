@@ -18,35 +18,46 @@ Import("env")  # noqa: F821  (SCons injects it)
 
 _RAW = re.compile(r'(?:u8|u|U|L)?R"([^()\\\s]{0,16})\((.*?)\)\1"', re.S)
 _STR = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
+_EXTERN_C = re.compile(r'\bextern\s+"C"')
 
 
 def _blank(m):
     return "".join(ch if ch == "\n" else " " for ch in m.group(0))
 
 
+def _blank_strings(text):
+    # an `extern "C"` linkage spec is code, not a string: keep it so its prototype reads `extern "C" void f();`
+    keep = [(m.start() + m.group(0).index('"'), m.end()) for m in _EXTERN_C.finditer(text)]
+    return _STR.sub(lambda m: m.group(0) if any(a == m.start() for a, _ in keep) else _blank(m), text)
+
+
 def mask_literals(contents):
     """Same text with every string / char literal (raw strings included) replaced by spaces, newlines kept."""
     out, pos = [], 0
     for m in _RAW.finditer(contents):
-        out.append(_STR.sub(_blank, contents[pos:m.start()]))
+        out.append(_blank_strings(contents[pos:m.start()]))
         out.append(_blank(m))
         pos = m.end()
-    out.append(_STR.sub(_blank, contents[pos:]))
+    out.append(_blank_strings(contents[pos:]))
     return "".join(out)
 
 
 def _patch(conv):
     if getattr(conv, "_droidputter_patched", False):
         return False
-    conv.PROTOTYPE_RE = re.compile(conv.PROTOTYPE_RE.pattern.replace(r"template\<", r"template\s*\<"), conv.PROTOTYPE_RE.flags)
+    pat = conv.PROTOTYPE_RE.pattern
+    # 'template <' with a space; an optional extern "C" linkage prefix; '::' and '<...>' in argument types
+    # (`const std::vector<String>& v`, `ns::Type& t`), all of which ctags (the Arduino IDE) prototypes.
+    pat = pat.replace(r"(?:template\<.*\>\s*)?", r'(?:template\s*\<.*\>\s*)?(?:extern\s+"C"\s+)?')
+    pat = pat.replace(r"\([a-z_,\.\*\&\[\]\s\d]*\)", r"\([a-z_,\.\*\&\[\]\s\d:<>]*\)")
+    if pat == conv.PROTOTYPE_RE.pattern:
+        raise RuntimeError("PlatformIO's PROTOTYPE_RE changed shape; stock behaviour kept")
+    conv.PROTOTYPE_RE = re.compile(pat, conv.PROTOTYPE_RE.flags)
     stock_parse = conv._parse_prototypes
 
     def _parse_prototypes(self, contents):
-        # match objects from the masked copy: their groups and offsets equal the real text outside literals.
-        # An `extern "C"` definition must stay prototype-less, as stock PlatformIO leaves it (the quotes kept its regex
-        # off): with "C" blanked it read as `extern void f()`, a C++ prototype that conflicts with the C-linkage
-        # definition (Evil-M5Project, 2026-12-11).
-        return [m for m in stock_parse(self, mask_literals(contents)) if not m.group(1).lstrip().startswith("extern")]
+        # match objects from the masked copy: their groups and offsets equal the real text outside literals
+        return stock_parse(self, mask_literals(contents))
 
     conv._parse_prototypes = _parse_prototypes
     conv._droidputter_patched = True
