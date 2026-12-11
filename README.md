@@ -108,8 +108,8 @@ MicroPython apps, or graphics libraries the shim does not cover yet; the app the
 ## How to use
 
 1. Install **Droidputer from Google Play**: https://play.google.com/store/apps/details?id=com.droidputter
-   (v0.0.8 was submitted for review on 2026-10-10; v0.0.7 until it is live). Or install the release APK from
-   https://github.com/fcavalcantirj/droidputer/releases (`adb install droidputer-<tag>.apk`, e.g. `droidputer-v0.0.8.apk` (named `droidputter-…` up to v0.0.6), or open the file on the
+   (Google Play carries v0.0.8; v0.0.9, released here on 2026-12-11, goes to Play next). Or install the release APK from
+   https://github.com/fcavalcantirj/droidputer/releases (`adb install droidputer-<tag>.apk`, e.g. `droidputer-v0.0.9.apk` (named `droidputter-…` up to v0.0.6), or open the file on the
    phone). Android 8+ with USB-OTG host support.
 2. Plug an ESP32-S3 into the phone's USB-C port with an OTG cable, into the board's native USB port.
    Use a known-good data cable: one cable gave "no Type-C partner" (2026-09-02).
@@ -165,6 +165,14 @@ MicroPython apps, or graphics libraries the shim does not cover yet; the app the
 ```
 
 ### First flash gotchas
+
+- **The app shows a checklist when something goes wrong.** A failed flash, or a board that stays silent for 20 s after
+  a verified flash, lists what to check in order: press RST, use the native USB port, use a data cable, turn OTG on,
+  hold BOOT and replug, and confirm the board is an ESP32-S3 (v0.0.9).
+- **Press RST after a flash from BOOT-button download mode.** A board put into download mode with BOOT + RST was
+  flashed and verified, then stayed in the ROM until RST was pressed (2026-12-11, bare devkit). Since v0.0.9 the
+  flasher clears the ROM's force-download bit before the reset, as esptool does. Not yet re-measured on hardware, so if
+  the board stays dark, press RST.
 
 - **BOOT button for software-CDC firmwares.** A board still running UiFlow2 / MicroPython (a TinyUSB
   software CDC) ignores the phone's DTR/RTS reset; the status line says "no ROM bootloader yet -- if
@@ -555,6 +563,8 @@ was stored on the phone while offline.
  3 SLIP 0xC0..0xC0: SYNC 0x08, 5 tries, same port      ──▶
    (else wait 90 s for a re-enumeration: BOOT button)  ◀──  SYNC echoes (drained for 200 ms)
  4 READ_REG 0x40001000 must be 0x9 (ESP32-S3)          ◀─▶  chip magic; C5 0x30e1706f refused
+   WRITE_REG: RTC WDT off, super WDT auto-feed         ──▶  watchdogs the previous firmware armed
+   (esptool disable_watchdogs, USB-Serial/JTAG)             can no longer reset it mid-write
  5 SPI_ATTACH, SPI_SET_PARAMS (8 MB flash)             ──▶
  6 per part: FLASH_DEFL_BEGIN (zlib level 9) +         ──▶  erase region, inflate, write
    FLASH_DEFL_DATA in 1 KB blocks (raw fallback)            (esptool's ROM encodings)
@@ -562,7 +572,8 @@ was stored on the phone while offline.
      boot_app0.bin  0xE000   firmware.bin   0x10000
  7 then per part: SPI_FLASH_MD5 == MD5 of the bytes    ◀─▶  md5 of the flashed region
    sent (no FLASH_END: it would run the app early)
- 8 hard reset: DTR=0, RTS=1, 100 ms, RTS=0             ──▶  new app boots
+ 8 clear force-download-boot (RTC_CNTL_OPTION1), then ──▶  new app boots
+   hard reset: DTR=0, RTS=1, 100 ms, RTS=0
  9 endRawSession -> relink: PING_IN, ACK the HELLO     ◀──  LOG "boot rst=..", HELLO, frames
    SEND_HELLO_ACK 190-330 ms after the reset
 10 20 s window: boots / hello / frames ->              ◀──  LOG boot reports, HELLO, RECTs
@@ -577,7 +588,10 @@ Then `UsbLinkManager.beginRawSession` parks the state machine and hands the port
 sequence of `UsbRomLink.resetIntoBootloader` maps onto GPIO0/EN the way a serial adapter's would,
 and because the USB-Serial/JTAG peripheral keeps its enumeration across the chip reset the ROM
 answers SYNC on the same port (2026-09-03). The chip magic at `0x40001000` must read `0x9`: an
-ESP32-C5 (`0x30e1706f`) is refused before anything is written (2026-09-16). Each part goes through
+ESP32-C5 (`0x30e1706f`) is refused before anything is written (2026-09-16). Next come esptool's two watchdog writes
+for USB-Serial/JTAG (`disable_watchdogs`): a watchdog the previous firmware armed survives the reset into the ROM and
+used to reboot the chip mid-write. Bruce (4 MB) over a running M5Launcher stalled 20 s in with `rc=-2`, the error one
+phone reported 16 times; with the writes the same flash completed, verified and booted (2026-12-11). Each part goes through
 FLASH_DEFL_BEGIN/FLASH_DEFL_DATA as a zlib level-9 stream the ROM inflates, with a raw fallback if
 the ROM refuses, and no FLASH_END (on the ROM loader it would boot the chip early); once every
 part is written, every region is read back as MD5 and compared. A 1,113,008 B firmware went over
@@ -589,8 +603,9 @@ table above lists 13 s for 1.1 MB on the ADV, 8 s for 470 KB on the StickS3 (467
 link comes back on its own: PING_IN, the ESP's HELLO, the phone's HELLO_ACK about 300 ms after the
 reset (2026-09-05; 190-330 ms on 2026-09-16), `LOG "boot rst=0"` and the first frames. For the
 next 20 s (`OBSERVE_AFTER_FLASH_MS`, `MainActivity.kt`) the phone counts boot LOGs, whether a HELLO
-arrived and how many draw frames flowed: three or more boots or no HELLO is `broken`, at most one
-boot with frames is `works`, anything else asks -- and the verdict is posted as described above. A
+arrived and how many draw frames flowed: three or more boots, or boots without a HELLO, is `broken`; at most one
+boot with frames is `works`; no boot at all shows the troubleshooting checklist and asks, since on the bench that was
+a board waiting for RST, not a broken app (2026-12-11); anything else asks -- and the verdict is posted as described above. A
 prebuilt LauncherHub bin carries no shim, so for it the phone only watches the ROM banner and panic
 lines on the raw stream (`PanicSniffer`): a crash loop is flagged, a quiet boot is left to you. The
 exception on the way in is a board whose current firmware speaks USB through a software CDC
