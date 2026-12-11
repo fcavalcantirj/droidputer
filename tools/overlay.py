@@ -215,6 +215,8 @@ lib_ldf_mode = {ldf_mode}
 {lib_extra}build_unflags = -std=gnu++11
 build_flags =
 {build_flags}
+; PlatformIO's .ino prototype generator patched to skip string literals and accept 'template <' (shim/pio/ino_prototypes.py; under shim/ so it is part of the build cache key)
+extra_scripts = pre:${{PROJECT_DIR}}/../../shim/pio/ino_prototypes.py
 monitor_speed = 115200
 upload_speed = 460800
 
