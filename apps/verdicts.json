@@ -2172,5 +2172,15 @@
     "note": "",
     "date": "2026-12-13",
     "reporter": "device-3477c9f4"
+  },
+  {
+    "name": "GameBoy for Cardputer",
+    "env": "launcherhub",
+    "firmware_sha256": "4cffb45dae2be1d87f9183b4344fdce45d9cf595b17fbf8e8165851489e083eb",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-13",
+    "reporter": "device-3477c9f4"
   }
 ]
