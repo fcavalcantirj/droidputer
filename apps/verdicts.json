@@ -2182,5 +2182,16 @@
     "note": "",
     "date": "2026-12-13",
     "reporter": "device-3477c9f4"
+  },
+  {
+    "name": "m5-palnagotchi",
+    "env": "m5cardputer",
+    "firmware_sha256": "0a4a368e3957c2086c028249f8977a79fe5bf5f4627875762a4b190e5022f098",
+    "shim_commit": "d35f8d9",
+    "board": "cardputer-adv",
+    "result": "works",
+    "note": "",
+    "date": "2026-12-14",
+    "reporter": "device-8cbac697"
   }
 ]
