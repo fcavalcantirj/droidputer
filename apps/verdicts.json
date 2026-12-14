@@ -2204,5 +2204,15 @@
     "note": "auto: boots=0 hello=false frames=0",
     "date": "2026-12-14",
     "reporter": "device-89094422"
+  },
+  {
+    "name": "PORKCHOP",
+    "env": "launcherhub",
+    "firmware_sha256": "363f034fbd83457b5015463e711cc76b786590ac33df703c052daab802d2087a",
+    "board": "unknown",
+    "result": "works",
+    "note": "",
+    "date": "2026-12-14",
+    "reporter": "device-89094422"
   }
 ]
