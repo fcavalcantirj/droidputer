@@ -2225,5 +2225,15 @@
     "note": "auto: linked, 5 frames in 20 s",
     "date": "2026-12-15",
     "reporter": "device-4a92cf46"
+  },
+  {
+    "name": "Pusk",
+    "env": "launcherhub",
+    "firmware_sha256": "a9177883ce74ac737710d373a1552b12864194c3d78aa2463c14ddef69859254",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-16",
+    "reporter": "device-2317c51e"
   }
 ]
