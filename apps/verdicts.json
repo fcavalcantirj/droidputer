@@ -2255,5 +2255,16 @@
     "note": "",
     "date": "2026-12-18",
     "reporter": "device-cc1368df"
+  },
+  {
+    "name": "cardputer-iss-tracker",
+    "env": "m5cardputer",
+    "firmware_sha256": "2e468a615b96482f8c820f4a8942b11059b8fa83027de39d7be3490147a24e60",
+    "shim_commit": "d35f8d9",
+    "board": "cardputer-adv",
+    "result": "works",
+    "note": "auto: linked, 5 frames in 20 s",
+    "date": "2026-12-19",
+    "reporter": "device-0c0fb2a6"
   }
 ]
