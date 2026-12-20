@@ -2266,5 +2266,16 @@
     "note": "auto: linked, 5 frames in 20 s",
     "date": "2026-12-19",
     "reporter": "device-0c0fb2a6"
+  },
+  {
+    "name": "m5porkchop",
+    "env": "m5cardputer",
+    "firmware_sha256": "9aa7b0a1ea11ba0838abb05e08f4ef7628a0e0e46a15c67d7e21a2bbe3bf0606",
+    "shim_commit": "d35f8d9",
+    "board": "cardputer-adv",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-20",
+    "reporter": "device-e95241bd"
   }
 ]
