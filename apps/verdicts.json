@@ -2321,5 +2321,15 @@
     "note": "auto: linked, 5 frames in 20 s",
     "date": "2026-12-22",
     "reporter": "device-3857a28d"
+  },
+  {
+    "name": "Bruce 1.17 - Watch Dogs 2 (DedSec Edition)",
+    "env": "launcherhub",
+    "firmware_sha256": "aae09af8caf5cf6cce8f6ed3a9173f5d967afc70194d274d76e2716cabf8b271",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-22",
+    "reporter": "device-e95241bd"
   }
 ]
