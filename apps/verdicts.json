@@ -2288,5 +2288,16 @@
     "note": "auto: linked, 3 frames in 20 s",
     "date": "2026-12-22",
     "reporter": "device-3857a28d"
+  },
+  {
+    "name": "cardputer-system-monitor",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "e7b0537ade462677a86f36f7d4579867e5c1bb5cd03b90ba119b0b8bd5d790a1",
+    "shim_commit": "d35f8d9",
+    "board": "s3-f8",
+    "result": "works",
+    "note": "auto: linked, 8 frames in 20 s",
+    "date": "2026-12-22",
+    "reporter": "device-3857a28d"
   }
 ]
