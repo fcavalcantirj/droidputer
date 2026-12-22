@@ -2299,5 +2299,16 @@
     "note": "auto: linked, 8 frames in 20 s",
     "date": "2026-12-22",
     "reporter": "device-3857a28d"
+  },
+  {
+    "name": "cardputergpsmap",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "221eaa14c2e5886305998abfd272294945755b1576a0f88cdd3f6d4c1d6f481a",
+    "shim_commit": "d35f8d9",
+    "board": "s3-f8",
+    "result": "works",
+    "note": "auto: linked, 20 frames in 20 s",
+    "date": "2026-12-22",
+    "reporter": "device-3857a28d"
   }
 ]
