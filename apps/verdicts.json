@@ -2310,5 +2310,16 @@
     "note": "auto: linked, 20 frames in 20 s",
     "date": "2026-12-22",
     "reporter": "device-3857a28d"
+  },
+  {
+    "name": "bluetooth-keyboard-mouse-emulator",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "b094e4793ccdd12b64a02b5f981f7ba7fbfcb32b626f08f6552959ed16b8274e",
+    "shim_commit": "d35f8d9",
+    "board": "s3-f8",
+    "result": "works",
+    "note": "auto: linked, 5 frames in 20 s",
+    "date": "2026-12-22",
+    "reporter": "device-3857a28d"
   }
 ]
