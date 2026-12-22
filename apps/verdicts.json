@@ -2277,5 +2277,16 @@
     "note": "",
     "date": "2026-12-20",
     "reporter": "device-e95241bd"
+  },
+  {
+    "name": "gameboy-enhanced-firmware-m5stack-cardputer",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "3508a2448482f66226953cf2275655ac1d77958844bdcdff6032745b0f888686",
+    "shim_commit": "d35f8d9",
+    "board": "s3-f8",
+    "result": "works",
+    "note": "auto: linked, 3 frames in 20 s",
+    "date": "2026-12-22",
+    "reporter": "device-3857a28d"
   }
 ]
