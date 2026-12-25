@@ -2426,5 +2426,16 @@
     "note": "",
     "date": "2026-12-25",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "cardputergpsmap",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "221eaa14c2e5886305998abfd272294945755b1576a0f88cdd3f6d4c1d6f481a",
+    "shim_commit": "d35f8d9",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-25",
+    "reporter": "device-dbace47d"
   }
 ]
