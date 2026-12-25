@@ -2448,5 +2448,16 @@
     "note": "",
     "date": "2026-12-25",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "m5cardputer-audio-stream-server",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "5f8b5d29037de5c87d6e0528445c1ee00aa45d136ee7d6145e410cd8e1aa1bd2",
+    "shim_commit": "d35f8d9",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-25",
+    "reporter": "device-dbace47d"
   }
 ]
