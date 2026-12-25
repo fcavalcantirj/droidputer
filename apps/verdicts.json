@@ -2393,5 +2393,16 @@
     "note": "",
     "date": "2026-12-25",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "m5cardputer_webradio",
+    "env": "m5cardputer",
+    "firmware_sha256": "8376ff1095e2bf665b4f92f1978cc491decd4c15c13c3d443f45f1bffbf67a1d",
+    "shim_commit": "d35f8d9",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-25",
+    "reporter": "device-dbace47d"
   }
 ]
