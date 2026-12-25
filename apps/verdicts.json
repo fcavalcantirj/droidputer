@@ -2372,5 +2372,15 @@
     "note": "",
     "date": "2026-12-25",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "Bruce Beta Release",
+    "env": "launcherhub",
+    "firmware_sha256": "ab1d13cdff296680376d2bb8743a7b2d926d9ea83b4034f5f24913779757986c",
+    "board": "cardputer-adv",
+    "result": "works",
+    "note": "",
+    "date": "2026-12-25",
+    "reporter": "device-dbace47d"
   }
 ]
