@@ -2351,5 +2351,16 @@
     "note": "",
     "date": "2026-12-25",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "cardputer-system-monitor",
+    "env": "m5cardputer",
+    "firmware_sha256": "1896b09418fb03ecee39d2410585ae358e2b27a3b9d05306853ff1ebcf1a7046",
+    "shim_commit": "d35f8d9",
+    "board": "unknown",
+    "result": "works",
+    "note": "",
+    "date": "2026-12-25",
+    "reporter": "device-dbace47d"
   }
 ]
