@@ -2606,5 +2606,15 @@
     "note": "",
     "date": "2026-12-26",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "Cardputer Wardriver",
+    "env": "launcherhub",
+    "firmware_sha256": "fa2c67ec5ed4f2fcfea1f9da7e4c1f52218c17ccb1a072f15c784ac4b385e861",
+    "board": "s3-f8",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-26",
+    "reporter": "device-dbace47d"
   }
 ]
