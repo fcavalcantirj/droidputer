@@ -2575,5 +2575,15 @@
     "note": "",
     "date": "2026-12-26",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "iButton firmware for Cardputer",
+    "env": "launcherhub",
+    "firmware_sha256": "32c05f6433dbdc66c9c8f2140d659bebded66ebb3840a3986b5df0b441984c81",
+    "board": "unknown",
+    "result": "works",
+    "note": "",
+    "date": "2026-12-26",
+    "reporter": "device-dbace47d"
   }
 ]
