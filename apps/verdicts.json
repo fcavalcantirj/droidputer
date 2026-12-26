@@ -2521,5 +2521,15 @@
     "note": "",
     "date": "2026-12-26",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "CrowOs",
+    "env": "launcherhub",
+    "firmware_sha256": "7427af543d60dd8e433d74caf6ad0f80c9328dcbedb730c8bdfc443b2e522cfc",
+    "board": "unknown",
+    "result": "works",
+    "note": "",
+    "date": "2026-12-26",
+    "reporter": "device-dbace47d"
   }
 ]
