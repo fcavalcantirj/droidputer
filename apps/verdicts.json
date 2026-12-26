@@ -2511,5 +2511,15 @@
     "note": "",
     "date": "2026-12-26",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "M5Cardputer C16 Emulator",
+    "env": "launcherhub",
+    "firmware_sha256": "d26fab3896f9ba65000ef92575251b584aee32ead8109cf1b9976dcbe4c33636",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-26",
+    "reporter": "device-dbace47d"
   }
 ]
