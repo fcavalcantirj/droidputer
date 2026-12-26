@@ -2564,5 +2564,16 @@
     "note": "",
     "date": "2026-12-26",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "skycompass_satellite",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "10a40d42e0e138ff86f2ce3f2eb8163009e477cbf92e658ef9c2611af24c888c",
+    "shim_commit": "d35f8d9",
+    "board": "unknown",
+    "result": "works",
+    "note": "",
+    "date": "2026-12-26",
+    "reporter": "device-dbace47d"
   }
 ]
