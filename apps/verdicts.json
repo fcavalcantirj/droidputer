@@ -2626,5 +2626,15 @@
     "note": "",
     "date": "2026-12-26",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "M5 Chameleon Ultra for Cardputer",
+    "env": "launcherhub",
+    "firmware_sha256": "8a8ac398114a1e5bdbb4f4547ee2de86f43829cdc9c64433beee580776a81313",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-27",
+    "reporter": "device-3111e0ab"
   }
 ]
