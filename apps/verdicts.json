@@ -2636,5 +2636,15 @@
     "note": "",
     "date": "2026-12-27",
     "reporter": "device-3111e0ab"
+  },
+  {
+    "name": "PORKCHOP",
+    "env": "launcherhub",
+    "firmware_sha256": "363f034fbd83457b5015463e711cc76b786590ac33df703c052daab802d2087a",
+    "board": "unknown",
+    "result": "works",
+    "note": "",
+    "date": "2026-12-28",
+    "reporter": "device-b632d28c"
   }
 ]
