@@ -2677,5 +2677,16 @@
     "note": "",
     "date": "2026-12-28",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "m5cardputer_audiospectrum",
+    "env": "m5cardputer-virtual",
+    "firmware_sha256": "0e110893ab8f4a7f9c1786d5a18377afc8067f7480c8a47d193ab0d36b577c9e",
+    "shim_commit": "d35f8d9",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-28",
+    "reporter": "device-dbace47d"
   }
 ]
