@@ -2646,5 +2646,15 @@
     "note": "",
     "date": "2026-12-28",
     "reporter": "device-b632d28c"
+  },
+  {
+    "name": "UniGeek Cardputer",
+    "env": "launcherhub",
+    "firmware_sha256": "ff37cd9f307c81cda8511a3e6a41aaf4acc733e95d4615256323d7e6e91fdbaa",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-28",
+    "reporter": "device-dbace47d"
   }
 ]
