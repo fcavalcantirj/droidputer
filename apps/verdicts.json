@@ -2656,5 +2656,15 @@
     "note": "",
     "date": "2026-12-28",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "Beamstalker (cardputer 1.0/1.1)",
+    "env": "launcherhub",
+    "firmware_sha256": "ba3de41a767c6bd3023f7628dd100a5b35037f49c540a17a7025ca307673b79f",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-28",
+    "reporter": "device-dbace47d"
   }
 ]
