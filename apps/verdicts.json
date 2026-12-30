@@ -2688,5 +2688,15 @@
     "note": "",
     "date": "2026-12-28",
     "reporter": "device-dbace47d"
+  },
+  {
+    "name": "CapibaraZero",
+    "env": "launcherhub",
+    "firmware_sha256": "6b5beb9ef63655dc630b2ea49ac3c67986b5c06808932c0cc059dd516241ed91",
+    "board": "unknown",
+    "result": "broken",
+    "note": "",
+    "date": "2026-12-30",
+    "reporter": "device-5c4c7242"
   }
 ]
