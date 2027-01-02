@@ -2708,5 +2708,15 @@
     "note": "",
     "date": "2026-12-30",
     "reporter": "device-ebfa2fa5"
+  },
+  {
+    "name": "Ultimate Remote - Cardputer & ADV",
+    "env": "launcherhub",
+    "firmware_sha256": "a86e9cd9b116c02e704c928e3912c5ae59dd00758b33ba939d14847fff678da7",
+    "board": "unknown",
+    "result": "works",
+    "note": "",
+    "date": "2027-01-02",
+    "reporter": "device-6a727e5d"
   }
 ]
